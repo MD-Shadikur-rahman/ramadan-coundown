@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>রমজান কাউন্টডাউন</title>
+  <style>
+    :root{--bg:#f0f6ff;--card:#fff;--accent:#008060}
+    body {font-family: Arial, sans-serif;background:var(--bg);text-align:center;padding:30px}
+    .box{background:var(--card);padding:24px;border-radius:14px;max-width:540px;margin:auto;box-shadow:0 6px 18px rgba(2,40,70,0.08)}
+    h1{color:var(--accent);margin-bottom:8px}
+    #countdown{font-size:22px;font-weight:700;color:#222;margin:14px 0}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+    input[type="datetime-local"]{padding:8px;border-radius:8px;border:1px solid #ddd}
+    button{padding:10px 14px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+    small{display:block;margin-top:6px;color:#666}
+    .share{margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>রমজান মাসের কাউন্টডাউন</h1>
+
+    <div>
+      <div id="countdown">লোড করছেন...</div>
+      <small id="targetLabel">টার্গেট: না দেওয়া আছে</small>
+    </div>
+
+    <div class="controls">
+      <!-- ব্যবহারকারী এখান থেকে তারিখ ও সময় দিতে পারবে -->
+      <input id="dtInput" type="datetime-local" />
+      <button id="setBtn">সেট করুন</button>
+      <button id="nowBtn" title="আজকের সময় থেকে 1 মিনিট পরে">এখন থেকে 1 মিনিট পরে</button>
+    </div>
+
+    <div class="share">
+      <button id="shareFb">ফেসবুকে শেয়ার করুন</button>
+      <small></small>
+    </div>
+
+    <p style="margin-top:12px;color:#444;font-size:14px">Use the datetime input to enter an exact date and time (year-month-day &amp; hour:minute). Example: 2025-03-01T00:00</p>
+  </div>
+
+  <script>
+    // ডিফল্ট টার্গেট — আপনি এখানে আপনার রমজান শুরু হওয়ার সঠিক তারিখ&সময় বসাতে পারবেন
+    let target = new Date('2025-03-01T00:00:00');
+
+    const countdownEl = document.getElementById('countdown');
+    const targetLabel = document.getElementById('targetLabel');
+    const dtInput = document.getElementById('dtInput');
+    const setBtn = document.getElementById('setBtn');
+    const nowBtn = document.getElementById('nowBtn');
+    const shareFb = document.getElementById('shareFb');
+
+    function pad(n){return n<10? '0'+n : n}
+
+    function updateLabel(){
+      const y = target.getFullYear();
+      const m = pad(target.getMonth()+1);
+      const d = pad(target.getDate());
+      const hh = pad(target.getHours());
+      const mm = pad(target.getMinutes());
+      targetLabel.textContent = `টার্গেট: ${y}-${m}-${d} ${hh}:${mm}`;
+      // নিচে ইনপুটে সেট করে রাখি যাতে ব্যবহারকারী দেখতে পায়
+      dtInput.value = `${y}-${m}-${d}T${hh}:${mm}`;
+    }
+
+    function tick(){
+      const now = new Date().getTime();
+      const diff = target.getTime() - now;
+      if(diff <= 0){
+        countdownEl.textContent = 'রমজান মুবারক!';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000*60*60*24));
+      const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+      const minutes = Math.floor((diff % (1000*60*60)) / (1000*60));
+      const seconds = Math.floor((diff % (1000*60)) / 1000);
+
+      countdownEl.textContent = `${days} দিন ${hours} ঘন্টা ${minutes} মিনিট ${seconds} সেকেন্ড বাকি`;
+    }
+
+    // ইন্টারভাল শুরু
+    updateLabel();
+    tick();
+    let interval = setInterval(tick, 1000);
+
+    // সেট বাটন ক্লিক হ্যান্ডলার — ব্যবহারকারীর দেয়া datetime থেকে টার্গেট পরিবর্তন
+    setBtn.addEventListener('click', ()=>{
+      const v = dtInput.value; // format: yyyy-mm-ddThh:mm
+      if(!v){ alert('দয়া করে একটি তারিখ এবং সময় নির্বাচন করুন।'); return; }
+      target = new Date(v);
+      updateLabel();
+    });
+
+    // এখন থেকে 1 মিনিট পরে বাটন
+    nowBtn.addEventListener('click', ()=>{
+      const now = new Date();
+      now.setMinutes(now.getMinutes()+1);
+      target = now;
+      updateLabel();
+    });
+
+    // ফেসবুক শেয়ার — FB share dialog ব্যবহার করে।
+    shareFb.addEventListener('click', ()=>{
+      // যদি এই পেজ হোস্ট করা থাকে, window.location.href ব্যবহার করে সেই url শেয়ার হবে।
+      const pageUrl = encodeURIComponent(window.location.href);
+      const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${pageUrl}`;
+      window.open(shareUrl, '_blank', 'width=700,height=500');
+    });
+
+    // পেজ লোডের সময় ইনপুটে ডিফল্ট ভ্যালু দেখতে চাইলে সেট করা হবে
+    dtInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') setBtn.click(); });
+
+  </script>
+</body>
+</html>
